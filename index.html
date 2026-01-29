@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Harmony | Church Instrument Geofencing</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --accent: #b21f1f;
+            --gold: #fdbb2d;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Disable Text Selection */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Prevent Display on Print (PDF screenshots) */
+        @media print {
+            body {
+                display: none !important;
+            }
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(rgba(26, 42, 108, 0.8), rgba(26, 42, 108, 0.8)),
+                url('https://images.unsplash.com/photo-1515516969-d4008cc6241a?auto=format&fit=crop&w=1920&q=80') center/cover;
+            height: 80vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .church-container {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .church-3d {
+            position: relative;
+            width: 240px;
+            height: 300px;
+            transform-style: preserve-3d;
+            animation: floating 6s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+
+            0%,
+            100% {
+                transform: translateY(0) rotateY(-5deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotateY(5deg);
+            }
+        }
+
+        .church-building {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3));
+            transform: translateZ(50px);
+            transition: transform 0.5s ease;
+        }
+
+        /* Doodle Style Filters */
+        .doodle-path {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 3;
+            animation: wiggle 0.3s infinite alternate;
+        }
+
+        @keyframes wiggle {
+            0% {
+                transform: translate(1px, 1px) rotate(0.5deg);
+            }
+
+            100% {
+                transform: translate(-1px, -1px) rotate(-0.5deg);
+            }
+        }
+
+        /* Volumetric Light Beam from Sky */
+        .sky-light {
+            position: absolute;
+            top: -1000px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 1500px;
+            background: conic-gradient(from 180deg at 50% 0%,
+                    transparent 160deg,
+                    rgba(255, 255, 255, 0.3) 180deg,
+                    transparent 200deg);
+            filter: blur(40px);
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.8;
+            animation: beamPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes beamPulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+                transform: translateX(-50%) scaleX(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: translateX(-50%) scaleX(1.2);
+            }
+        }
+
+        /* Light Chain Animation */
+        .light-chains-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 350px;
+            height: 350px;
+            transform: translate(-50%, -50%) rotateX(60deg);
+            transform-style: preserve-3d;
+            z-index: 10;
+        }
+
+        .chain-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px #fff, inset 0 0 20px #fff;
+            animation: orbit 4s linear infinite;
+        }
+
+        .chain-ring:nth-child(2) {
+            transform: rotateY(60deg);
+            animation-delay: -1.3s;
+        }
+
+        .chain-ring:nth-child(3) {
+            transform: rotateY(-60deg);
+            animation-delay: -2.6s;
+        }
+
+        @keyframes orbit {
+            0% {
+                transform: rotateZ(0deg) scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotateZ(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .divine-glow {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 20;
+            margin-top: 300px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 3px solid var(--gold);
+            padding-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            max-width: 700px;
+            opacity: 0.9;
+        }
+
+        /* Background Decorative Elements */
+        .decor-cross {
+            position: fixed;
+            color: rgba(253, 187, 45, 0.1);
+            font-size: 100px;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatSlow 20s linear infinite;
+        }
+
+        @keyframes floatSlow {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+            }
+
+            to {
+                transform: translateY(-20vh) rotate(360deg);
+            }
+        }
+
+        .stained-glass-accent {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#1a2a6c 0%,
+                    #b21f1f 25%,
+                    #fdbb2d 50%,
+                    #1a2a6c 75%,
+                    #b21f1f 100%);
+            opacity: 0.1;
+            filter: blur(30px);
+            pointer-events: none;
+        }
+
+        .organ-pipe-decor {
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            background: linear-gradient(to top, var(--gold), transparent);
+            border-radius: 5px 5px 0 0;
+            opacity: 0.2;
+        }
+
+        .section {
+            padding: 80px 10%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            border-top: 5px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        .sop-box {
+            background: #fff;
+            border-left: 10px solid var(--accent);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .btn {
+            background: var(--gold);
+            color: var(--primary);
+            padding: 15px 40px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .sub-h2 {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        /* SAPS Bakkie & Storytelling Styles */
+        .story-section {
+            background: #111;
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vanishing-text {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            animation: textEmphasis 4s ease-in-out infinite;
+        }
+
+        @keyframes textEmphasis {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+                filter: blur(2px);
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+
+        .police-scene {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            max-width: 1000px;
+            margin: 50px auto;
+            border-bottom: 4px solid #333;
+            perspective: 1000px;
+        }
+
+        .saps-bakkie {
+            position: absolute;
+            left: -400px;
+            bottom: 20px;
+            width: 350px;
+            height: 180px;
+            transform-style: preserve-3d;
+            animation: driveInSlow 15s infinite linear;
+        }
+
+        @keyframes driveInSlow {
+            0% {
+                left: -400px;
+            }
+
+            20% {
+                left: 20%;
+            }
+
+            70% {
+                left: 20%;
+            }
+
+            100% {
+                left: 120%;
+            }
+        }
+
+        .police-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(10px 10px 5px rgba(0, 0, 0, 0.5));
+        }
+
+        .escort-group {
+            position: absolute;
+            bottom: 25px;
+            left: 80%;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            animation: escortThief 15s infinite linear;
+        }
+
+        .arrest-img {
+            width: 300px;
+            height: auto;
+            border-radius: 15px;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.2));
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes escortThief {
+
+            0%,
+            25% {
+                left: 80%;
+                opacity: 0;
+            }
+
+            30% {
+                opacity: 1;
+            }
+
+            65% {
+                left: 40%;
+                opacity: 1;
+            }
+
+            70% {
+                left: 40%;
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .rehab-text {
+            font-size: 1.8rem;
+            max-width: 900px;
+            margin: 40px auto;
+            line-height: 1.6;
+            color: var(--gold);
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeInLate 15s infinite;
+        }
+
+        @keyframes fadeInLate {
+
+            0%,
+            75% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            85%,
+            95% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .siren {
+            position: absolute;
+            top: -10px;
+            left: 80px;
+            width: 250px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .siren-light {
+            width: 30px;
+            height: 10px;
+            border-radius: 5px;
+            animation: sirenFlash 0.5s infinite alternate;
+        }
+
+        .siren-red {
+            background: red;
+            box-shadow: 0 0 20px red;
+        }
+
+        .siren-blue {
+            background: blue;
+            box-shadow: 0 0 20px blue;
+            animation-delay: 0.25s;
+        }
+
+        @keyframes sirenFlash {
+            from {
+                opacity: 0.4;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="sky-light"></div>
+        <div class="divine-glow"></div>
+
+        <!-- Floating Decor -->
+        <i class="fas fa-cross decor-cross" style="top: 20%; left: 10%; animation-delay: 0s;"></i>
+        <i class="fas fa-cross decor-cross" style="top: 60%; right: 15%; animation-delay: -5s; font-size: 60px;"></i>
+
+        <div class="church-container">
+            <div class="church-3d">
+                <!-- Doodle Church -->
+                <svg class="church-building" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <g fill="none" class="doodle-path" stroke="white">
+                        <!-- Main Frame -->
+                        <path
+                            d="M100 20 C110 20 120 40 120 60 L140 65 L145 230 L55 235 L60 65 L80 60 C80 40 90 20 100 20 Z"
+                            stroke-width="4" />
+                        <!-- Roof Lines -->
+                        <path d="M60 65 L100 50 L140 65" />
+                        <!-- Door -->
+                        <path d="M85 235 L87 190 C87 180 113 180 113 190 L115 230" stroke-width="3" />
+                        <!-- Window Doodles -->
+                        <circle cx="100" cy="110" r="15" />
+                        <path d="M100 95 L100 125 M85 110 L115 110" />
+                        <!-- Cross at Top -->
+                        <path d="M100 5 L100 40 M85 20 L115 20" stroke="var(--gold)" stroke-width="5" />
+                    </g>
+                </svg>
+
+                <!-- Light Chain Elements -->
+                <div class="light-chains-wrapper">
+                    <div class="chain-ring"></div>
+                    <div class="chain-ring"></div>
+                    <div class="chain-ring"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-content">
+            <h1 class="hero-title">Secure Harmony</h1>
+            <p class="hero-subtitle">Advanced Protection <br> bring peace to your heavenly heart <br> to Safeguard Your
+                Church's Musical Heritage</p>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="stained-glass-accent" style="top: -50px; left: -50px;"></div>
+        <div class="organ-pipe-decor" style="left: 5%; height: 200px;"></div>
+        <div class="organ-pipe-decor" style="left: 7%; height: 240px; animation-delay: 0.2s;"></div>
+        <div class="organ-pipe-decor" style="left: 9%; height: 180px; animation-delay: 0.4s;"></div>
+
+        <h2>Solution Overview</h2>
+        <p class="sub-h2">A virtual shield for pianos, organs, and sound equipment.</p>
+        <div class="grid">
+            <div class="card">
+                <i class="fas fa-satellite"></i>
+                <h3>Real-Time Tracking</h3>
+                <p>24/7 visibility of every instrument via GPS-enabled devices. Never lose sight of your church assets.
+                </p>
+            </div>
+            <div class="card">
+                <i class="fas fa-draw-polygon"></i>
+                <h3>Custom Geofences</h3>
+                <p>Define virtual boundaries around the sanctuary, storage, or the entire property. You decide the "Safe
+                    Zone."</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-bell"></i>
+                <h3>Instant Alerts</h3>
+                <p>Immediate SMS or App notifications the second an instrument crosses a boundary without authorization.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="story-section">
+        <h2 class="vanishing-text">Stop being a victim</h2>
+
+        <div class="police-scene">
+            <!-- Doodle SAPS Bakkie -->
+            <div class="saps-bakkie">
+                <div class="siren">
+                    <div class="siren-light siren-red"></div>
+                    <div class="siren-light siren-blue"></div>
+                </div>
+                <svg class="police-svg" viewBox="0 0 350 180" xmlns="http://www.w3.org/2000/svg">
+                    <g class="doodle-path" fill="none" stroke="white" stroke-width="4">
+                        <!-- Doodle Bakkie Body -->
+                        <path
+                            d="M30 135 C30 135 150 145 280 135 C295 135 320 120 325 105 L315 35 C315 25 285 45 275 50 L135 55 L85 25 C75 15 35 15 25 45 L30 135" />
+                        <!-- SAPS Stripe (Rough) -->
+                        <path d="M30 95 Q150 105 280 95" stroke="#003B95" stroke-width="12" />
+                        <text x="140" y="105" font-size="20" fill="white" font-weight="900"
+                            font-family="cursive">SAPS</text>
+                        <!-- Windows -->
+                        <path d="M90 30 L130 30 L130 50 L100 50 Z" />
+                        <!-- Doodle Wheels -->
+                        <circle cx="75" cy="140" r="25" />
+                        <circle cx="235" cy="140" r="25" />
+                        <path d="M60 140 L90 140 M75 125 L75 155" stroke-width="2" />
+                        <path d="M220 140 L250 140 M235 125 L235 155" stroke-width="2" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Escort Animation (Storyboard Doodle Style) -->
+            <div class="escort-group">
+                <img src="police_arrest_doodle_style_1769704320055.png" alt="SAPS Officer arresting suspect"
+                    class="arrest-img">
+            </div>
+        </div>
+
+        <p class="rehab-text">
+            "Sometime rehab and reform is the only way you can help,<br>
+            and the only way they change"
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Emergency Response (SOP)</h2>
+        <p class="sub-h2">What to do when an unauthorized alert is triggered.</p>
+
+        <div class="sop-box">
+            <strong>Phase 1: Verification</strong>
+            <p>Check the church calendar and cross-reference with any scheduled rehearsals or maintenance. Confirm
+                visually if possible.</p>
+        </div>
+        <div class="sop-box" style="border-left-color: var(--gold);">
+            <strong>Phase 2: Escalation</strong>
+            <p>Notify Church Security and the Facilities Manager. Enable "High-Frequency Tracking" to follow the asset
+                in real-time.</p>
+        </div>
+        <div class="sop-box" style="border-left-color: var(--primary);">
+            <strong>Phase 3: Recovery</strong>
+            <p>Provide Law Enforcement with the Live Tracking Link. Use exported movement logs for insurance
+                documentation.</p>
+        </div>
+    </section>
+
+    <div class="cta">
+        <h2>Ready to Protect Your Sanctuary?</h2>
+        <p>Ensure your instruments are there for every service, every song, and every soul.</p>
+        <a href="mailto:info@churchsecurity.com" class="btn">Request a Demo Today</a>
+    </div>
+
+    <footer style="padding: 20px; text-align: center; color: #777;">
+        &copy; 2026 Secure Harmony Solutions | Protecting the Voice of the Congregation
+    </footer>
+
+    <script>
+        // Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable Keyboard Shortcuts
+        document.addEventListener('keydown', function (e) {
+            // Disable Ctrl+C, Ctrl+U, Ctrl+S, Ctrl+P, F12, Ctrl+Shift+I
+            if (
+                e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'p' || e.key === 'a') ||
+                e.keyCode === 123 || // F12
+                (e.ctrlKey && e.shiftKey && e.key === 'I')
+            ) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Detect PrintScreen (Partial Protection)
+        document.addEventListener('keyup', function (e) {
+            if (e.key === 'PrintScreen') {
+                navigator.clipboard.writeText(''); // Clear clipboard
+                alert('Screenshots are disabled for the security of our church assets.');
+            }
+        });
+    </script>
+</body>
+
+</html>
